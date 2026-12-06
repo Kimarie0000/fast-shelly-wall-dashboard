@@ -30,8 +30,10 @@ Plus: a status row of small tiles, a header with clock, outside and room tempera
 screen (big digital or analog clock) after N seconds, and a doorbell hook that pops up the
 first camera tile and plays a chime.
 
-Four themes: pastel, Shelly red, dark, light. Size presets for the Shelly Wall Display
-(480 × 480) and tablets, or any custom size.
+Four themes (pastel, Shelly red, dark, light) or a custom background: plain colour, gradient or
+image, with light or dark text. Tiles come in four sizes (normal, wide, tall, big) on a
+columns × rows grid you choose. Size presets for the Shelly Wall Display (480 × 480) and
+tablets, or any custom size.
 
 ## Security
 

@@ -1,7 +1,7 @@
 """Constants for the Wall Page integration."""
 
 DOMAIN = "wallpage"
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 
 STORAGE_KEY = "wallpage.pages"
 STORAGE_VERSION = 1

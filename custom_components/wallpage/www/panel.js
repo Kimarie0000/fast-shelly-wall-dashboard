@@ -16,8 +16,9 @@ const TYPES = {
 const COLORS = { yellow: '#f5b400', orange: '#ff9f0a', blue: '#0a84ff', teal: '#00b3ab', red: '#ff453a', indigo: '#5e5ce6', green: '#30d158', pink: '#ff375f', purple: '#bf5af2', gray: '#8e8e93' };
 const SIZES = [['480x480', 'Shelly Wall Display (480 × 480)'], ['800x480', 'Small tablet landscape (800 × 480)'], ['1024x600', 'Tablet landscape (1024 × 600)'], ['1280x800', 'Large tablet (1280 × 800)'], ['custom', 'Custom']];
 const SIZES_T = [['1x1', 'Normal (1 × 1)'], ['2x1', 'Wide (2 columns)'], ['1x2', 'Tall (2 rows)'], ['2x2', 'Big (2 × 2)']];
-const THEMES = [['pastel', 'Pastel'], ['shelly', 'Shelly red'], ['dark', 'Dark'], ['light', 'Light']];
-const newLayout = () => ({ name: '', slug: '', title: 'Home', width: 480, height: 480, theme: 'pastel', columns: 2, clock: true, sleep_after: 300, sleep_clock: 'digital', header: { outside: '', temp: '', humidity: '' }, status: [], actions: [], doorbell: '', chime: true });
+const THEMES = [['pastel', 'Pastel'], ['shelly', 'Shelly red'], ['dark', 'Dark'], ['light', 'Light'], ['custom', 'Custom background…']];
+const newBg = () => ({ type: 'preset', color: '#b9cbd0', color2: '#5e7a85', angle: 160, image: '', text: 'dark' });
+const newLayout = () => ({ name: '', slug: '', title: 'Home', width: 480, height: 480, theme: 'pastel', bg: newBg(), columns: 2, rows: 2, clock: true, sleep_after: 300, sleep_clock: 'digital', header: { outside: '', temp: '', humidity: '' }, status: [], actions: [], doorbell: '', chime: true });
 const newTile = (type) => ({ id: 't' + Math.random().toString(36).slice(2, 8), type, name: '', sub: '', icon: TYPES[type].icon, color: TYPES[type].color, entity: '', entities: [], slider: type === 'light', arm_mode: 'arm_home', interval: 1, big: false, size: '1x1' });
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -176,6 +177,7 @@ class WallPagePanel extends HTMLElement {
     const L = this.layout, ed = this.$('#editor'); if (!L) { ed.innerHTML = ''; return; }
     const sizeKey = SIZES.some(s => s[0] === L.width + 'x' + L.height) ? L.width + 'x' + L.height : 'custom';
     const saved = this.pages.find(x => x.slug === this.slug);
+    if (!L.bg) L.bg = newBg(); const B = L.bg, isCustom = B.type !== 'preset';
     ed.innerHTML = `
       <div class="card"><h2>${this.slug ? 'Edit page' : 'New page'}<span class="sp"></span>${this.slug ? `<button class="danger" id="del">Delete</button>` : ''}</h2>
         <div class="grid">
@@ -183,8 +185,15 @@ class WallPagePanel extends HTMLElement {
           <label class="f">Title shown on the page<input type="text" id="title" value="${esc(L.title)}" maxlength="40"></label>
           <label class="f">Display size<select id="size">${SIZES.map(s => `<option value="${s[0]}"${s[0] === sizeKey ? ' selected' : ''}>${s[1]}</option>`).join('')}</select></label>
           <div class="grid" style="gap:8px"><label class="f">Width<input type="number" id="width" value="${L.width}" min="200" max="4000"${sizeKey !== 'custom' ? ' disabled' : ''}></label><label class="f">Height<input type="number" id="height" value="${L.height}" min="200" max="4000"${sizeKey !== 'custom' ? ' disabled' : ''}></label></div>
-          <label class="f">Theme<select id="theme">${THEMES.map(t => `<option value="${t[0]}"${t[0] === L.theme ? ' selected' : ''}>${t[1]}</option>`).join('')}</select></label>
-          <label class="f">Tile columns<select id="columns">${[1, 2, 3, 4].map(n => `<option value="${n}"${n === L.columns ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+          <label class="f">Theme<select id="theme">${THEMES.map(t => `<option value="${t[0]}"${t[0] === (isCustom ? 'custom' : L.theme) ? ' selected' : ''}>${t[1]}</option>`).join('')}</select></label>
+          ${isCustom ? `<div class="full grid" id="bgbox" style="border:1px solid var(--wp-line);border-radius:10px;padding:10px 12px">
+            <label class="f">Background<select id="bg_type"><option value="color"${B.type === 'color' ? ' selected' : ''}>Plain colour</option><option value="gradient"${B.type === 'gradient' ? ' selected' : ''}>Gradient</option><option value="image"${B.type === 'image' ? ' selected' : ''}>Image</option></select></label>
+            <label class="f">Text<select id="bg_text"><option value="dark"${B.text === 'dark' ? ' selected' : ''}>Dark text (light background)</option><option value="light"${B.text === 'light' ? ' selected' : ''}>Light text (dark background)</option></select></label>
+            <label class="f">${B.type === 'image' ? 'Colour behind the image' : 'Colour'}<input type="color" id="bg_color" value="${B.color}" style="height:36px;padding:2px"></label>
+            ${B.type === 'gradient' ? `<label class="f">Second colour<input type="color" id="bg_color2" value="${B.color2}" style="height:36px;padding:2px"></label><label class="f">Angle (degrees)<input type="number" id="bg_angle" value="${B.angle}" min="0" max="360"></label>` : ''}
+            ${B.type === 'image' ? `<label class="f full">Image address<input type="text" id="bg_image" value="${esc(B.image)}" placeholder="/local/wall.jpg  (put the file in config/www)" maxlength="300"></label>` : ''}
+          </div>` : ''}
+          <div class="grid" style="gap:8px"><label class="f">Tile columns<select id="columns">${[1, 2, 3, 4].map(n => `<option value="${n}"${n === L.columns ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label class="f">Tile rows<select id="rows">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}"${n === (L.rows || 2) ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
           <label class="f">Sleep after (seconds, 0 = never)<input type="number" id="sleep_after" value="${L.sleep_after}" min="0" max="3600"></label>
           <label class="f">Sleep screen<select id="sleep_clock"><option value="digital"${L.sleep_clock === 'digital' ? ' selected' : ''}>Big digital clock</option><option value="analog"${L.sleep_clock === 'analog' ? ' selected' : ''}>Analog clock</option></select></label>
           <label class="f row"><input type="checkbox" id="clock"${L.clock ? ' checked' : ''}> Show the clock in the header</label>
@@ -204,7 +213,7 @@ class WallPagePanel extends HTMLElement {
       <div class="card"><h2>Status row <span class="sp"></span><small style="font-weight:400;color:var(--wp-sub)">${L.status.length}/6 small tiles</small></h2>
         <div class="tiles" id="status"></div>
         <div class="bar"><button class="sec" id="add-status"${L.status.length >= 6 ? ' disabled' : ''}>+ Add status tile</button></div></div>
-      <div class="card"><h2>Action tiles <span class="sp"></span><small style="font-weight:400;color:var(--wp-sub)">${L.actions.length}/12 tiles</small></h2>
+      <div class="card"><h2>Action tiles <span class="sp"></span><small style="font-weight:400;color:var(--wp-sub)" id="cellcount"></small></h2>
         <div class="tiles" id="actions"></div>
         <div class="bar"><button class="sec" id="add-action"${L.actions.length >= 12 ? ' disabled' : ''}>+ Add tile</button></div></div>
       <div class="card"><h2>Publish</h2>
@@ -212,13 +221,22 @@ class WallPagePanel extends HTMLElement {
         ${saved && saved.generated ? `<div class="url">Page: <code id="pageurl">${esc((this.baseUrl || location.origin) + saved.url)}</code><button class="txt" id="openpage">Open</button><button class="txt" id="copyurl">Copy</button></div>
           <p class="hint">Enter this address on the display, then pair it with a code. Each page has its own non-admin Home Assistant user, so a display can only see the entities you put on the page. Revoke the token if a display is lost.</p>` : '<p class="hint">Save, then press Generate to write the HTML file. After that you get the address and a pairing code for the display.</p>'}
       </div>`;
-    this.renderTiles('status'); this.renderTiles('actions');
+    this.renderTiles('status'); this.renderTiles('actions'); this.renderCount();
     // simple fields
     const bind = (id, fn) => { const el = ed.querySelector('#' + id); el.addEventListener('input', () => { fn(el); this.touch(); }); el.addEventListener('change', () => { fn(el); this.touch(); }); };
     bind('name', el => { L.name = el.value; });
     bind('title', el => { L.title = el.value; });
-    bind('theme', el => { L.theme = el.value; });
-    bind('columns', el => { L.columns = +el.value; });
+    ed.querySelector('#theme').addEventListener('change', ev => { const v = ev.target.value; if (v === 'custom') { if (L.bg.type === 'preset') L.bg.type = 'color'; } else { L.theme = v; L.bg.type = 'preset'; } this.renderEditor(); this.touch(); });
+    if (isCustom) {
+      ed.querySelector('#bg_type').addEventListener('change', ev => { B.type = ev.target.value; this.renderEditor(); this.touch(); });
+      bind('bg_text', el => { B.text = el.value; });
+      bind('bg_color', el => { B.color = el.value; });
+      if (ed.querySelector('#bg_color2')) bind('bg_color2', el => { B.color2 = el.value; });
+      if (ed.querySelector('#bg_angle')) bind('bg_angle', el => { B.angle = +el.value || 0; });
+      if (ed.querySelector('#bg_image')) bind('bg_image', el => { B.image = el.value.trim(); });
+    }
+    bind('columns', el => { L.columns = +el.value; this.renderCount(); });
+    bind('rows', el => { L.rows = +el.value; this.renderCount(); });
     bind('sleep_after', el => { L.sleep_after = +el.value || 0; });
     bind('sleep_clock', el => { L.sleep_clock = el.value; });
     bind('clock', el => { L.clock = el.checked; });
@@ -239,6 +257,11 @@ class WallPagePanel extends HTMLElement {
     const cp = ed.querySelector('#copyurl'); if (cp) cp.addEventListener('click', () => { navigator.clipboard.writeText(ed.querySelector('#pageurl').textContent).then(() => this.toast('Copied')); });
   }
 
+  renderCount() {
+    const L = this.layout, el = this.$('#cellcount'); if (!el || !L) return;
+    const cells = L.actions.reduce((n, t) => n + ((t.size || '1x1')[0] === '2' ? 2 : 1) * ((t.size || '1x1')[2] === '2' ? 2 : 1), 0), fit = L.columns * (L.rows || 2);
+    el.textContent = `${L.actions.length}/12 tiles · ${cells} of ${fit} cells used (${L.columns} × ${L.rows || 2})`; el.style.color = cells > fit ? 'var(--wp-red)' : '';
+  }
   renderTiles(kind) {
     const L = this.layout, list = L[kind], box = this.$('#' + kind);
     box.innerHTML = list.length ? '' : `<div class="empty">${kind === 'status' ? 'Small tiles across the top: temperatures, open windows, the alarm state…' : 'Big tiles the user taps: lights, switches, scenes, the thermostat, cameras…'}</div>`;
@@ -286,7 +309,7 @@ class WallPagePanel extends HTMLElement {
     const sl = q(k + '_slider'); if (sl) sl.addEventListener('change', ev => { t.slider = ev.target.checked; this.touch(); });
     const arm = q(k + '_arm'); if (arm) arm.addEventListener('change', ev => { t.arm_mode = ev.target.value; this.touch(); });
     const iv = q(k + '_interval'); if (iv) iv.addEventListener('input', ev => { t.interval = +ev.target.value || 1; this.touch(); });
-    const sz = q(k + '_size'); if (sz) sz.addEventListener('change', ev => { t.size = ev.target.value; this.touch(); });
+    const sz = q(k + '_size'); if (sz) sz.addEventListener('change', ev => { t.size = ev.target.value; this.renderCount(); this.touch(); });
     const big = q(k + '_big'); if (big) big.addEventListener('change', ev => { t.big = ev.target.checked; this.renderEditor(); this.touch(); });
     q(k + '_col').querySelectorAll('i').forEach(i => i.addEventListener('click', () => { t.color = i.dataset.c; q(k + '_col').querySelectorAll('i').forEach(x => x.classList.toggle('sel', x === i)); d.querySelector('.hd .sw').style.background = COLORS[t.color]; this.touch(); }));
     if (t.type === 'group') {

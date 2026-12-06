@@ -73,6 +73,22 @@ def clean_layout(layout: dict) -> dict:
         seen.add(t["id"])
 
     header = layout.get("header") or {}
+    bg_in = layout.get("bg") or {}
+
+    def hexcol(v, d):
+        return v if isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v) else d
+
+    image = str(bg_in.get("image") or "")[:300]
+    if not re.fullmatch(r"(https?://|/)[^\s'\"<>]+", image):
+        image = ""
+    bg = {
+        "type": bg_in.get("type") if bg_in.get("type") in ("color", "gradient", "image") else "preset",
+        "color": hexcol(bg_in.get("color"), "#b9cbd0"),
+        "color2": hexcol(bg_in.get("color2"), "#5e7a85"),
+        "angle": max(0, min(360, int(bg_in.get("angle") or 160))),
+        "image": image,
+        "text": "light" if bg_in.get("text") == "light" else "dark",
+    }
     out = {
         "name": str(layout.get("name") or "Wall page")[:40],
         "slug": slugify(str(layout.get("slug") or layout.get("name") or "page")),
@@ -80,7 +96,9 @@ def clean_layout(layout: dict) -> dict:
         "width": int(layout.get("width") or 480),
         "height": int(layout.get("height") or 480),
         "theme": layout.get("theme") if layout.get("theme") in THEMES else "pastel",
+        "bg": bg,
         "columns": max(1, min(4, int(layout.get("columns") or 2))),
+        "rows": max(1, min(6, int(layout.get("rows") or 2))),
         "clock": bool(layout.get("clock", True)),
         "sleep_after": max(0, min(3600, int(layout.get("sleep_after") or 0))),
         "sleep_clock": layout.get("sleep_clock") if layout.get("sleep_clock") in ("digital", "analog") else "digital",

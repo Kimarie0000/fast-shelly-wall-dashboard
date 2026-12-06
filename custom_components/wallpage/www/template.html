@@ -15,6 +15,11 @@
   body.theme-dark { --bg:#000; --card:#1c1c1e; --card-on:#f2f2f7; --row:#1c1c1e; --sheet:#1c1c1e; --key:#2c2c2e; --keytxt:#fff; --txt:#f2f2f7; --sub:#98989d; --ic:#8e8e93; }
   body.theme-dark .card.on { color:#1c1c1e; } body.theme-dark .card.on .sub { color:#6e6e73; } body.theme-dark .row.on { background:#f2f2f7; color:#1c1c1e; }
   body.theme-light { --bg:#f2f2f7; --card:#fff; --card-on:#1c1c1e; --row:#fff; }
+  /* custom background (colour, gradient or image): pastel-style cards, text light or dark */
+  body.theme-custom.txt-light { --card:rgba(255,255,255,.22); --card-on:#fff; --row:rgba(255,255,255,.3); --key:rgba(255,255,255,.3); --keytxt:#fff; --txt:#fff; --sub:rgba(255,255,255,.75); --ic:rgba(255,255,255,.8); }
+  body.theme-custom.txt-light .card.on, body.theme-custom.txt-light .row.on { color:#1c1c1e; } body.theme-custom.txt-light .card.on .sub { color:#6e6e73; }
+  body.theme-custom.txt-light .ov .top .back { background:rgba(255,255,255,.3); color:#fff; } body.theme-custom.txt-light .sheet { color:#1c1c1e; --txt:#1c1c1e; --sub:#6e6e73; --key:rgba(0,0,0,.08); --keytxt:#1c1c1e; }
+  body.theme-custom.txt-light .keys b { background:rgba(255,255,255,.3); color:#fff; } body.theme-custom.txt-light #dots i { border-color:rgba(255,255,255,.6); } body.theme-custom.txt-light #dots i.f { background:#fff; border-color:#fff; }
   body.theme-light .card.on { color:#fff; } body.theme-light .card.on .sub { color:#d1d1d6; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
   html,body { margin:0; height:100%; background:var(--bg) fixed; color:var(--txt); font-family:-apple-system,"SF Pro Text",Roboto,"Segoe UI",sans-serif; overflow:hidden; }
@@ -26,7 +31,7 @@
   #clock { font-size:28px; font-weight:700; }
   #status-row { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; height:92px; }
   #status-row:empty { display:none; }
-  #actions { flex:1; display:grid; grid-auto-rows:1fr; grid-auto-flow:row dense; gap:8px; min-height:0; }
+  #actions { flex:1; display:grid; grid-auto-flow:row dense; gap:8px; min-height:0; }
   .card.w2 { grid-column:span 2; } .card.h2 { grid-row:span 2; }
   .card.h2 .ic svg { width:40px; height:40px; } .card.h2 .ic { height:44px; } .card.h2 .bigt { font-size:44px; line-height:44px; }
   .card.w2.h2 .name { font-size:20px; } .card.w2.h2 .sub { font-size:15px; }
@@ -36,8 +41,7 @@
   .card .ic { color:var(--ic); height:30px; }
   .card .ic svg { width:28px; height:28px; fill:currentColor; }
   .card.on .ic { color:var(--ac); }
-  .card .bigt { font-size:30px; font-weight:700; letter-spacing:-1px; line-height:30px; color:var(--sub); }
-  .card.on .bigt { color:var(--ac); }
+  .card .bigt { font-size:30px; font-weight:700; letter-spacing:-1px; line-height:30px; color:var(--ac); }
   .card .name { font-size:16px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .card .sub { font-size:13px; font-weight:500; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #status-row .card { border-radius:20px; padding:8px 8px 12px 13px; }
@@ -153,8 +157,12 @@ const col = c => COLORS[c] || COLORS.yellow;
 const TILES = [...L.status.map(t => ({ ...t, small: true })), ...L.actions];
 const byId = {}; TILES.forEach(t => byId[t.id] = t);
 document.body.classList.add('theme-' + L.theme);
+if (L.bg && L.bg.type !== 'preset') { const B = L.bg; document.body.classList.add('theme-custom', 'txt-' + B.text);
+  document.body.style.setProperty('--bg', B.type === 'color' ? B.color : B.type === 'gradient' ? `linear-gradient(${B.angle}deg, ${B.color} 0%, ${B.color2} 100%)` : `${B.color2} url("${B.image.replace(/"/g, '')}") center / cover no-repeat`); }
 $('#title').textContent = L.title;
-$('#actions').style.gridTemplateColumns = `repeat(${L.columns}, 1fr)`;
+$('#actions').style.gridTemplateColumns = `repeat(${L.columns}, minmax(0,1fr))`;
+$('#actions').style.gridTemplateRows = `repeat(${L.rows}, minmax(0,1fr))`;
+$('#actions').style.gridAutoRows = `calc((100% - ${(L.rows - 1) * 8}px) / ${L.rows})`;   // overflow rows keep the same height
 if (!L.clock) $('#clock').style.display = 'none';
 
 // ------------------------------------------------------------------ state
@@ -214,7 +222,7 @@ function render() {
       case 'lock': setCard(t, s === 'unlocked', s == null ? '…' : nice(s)); break;
       case 'cover': setCard(t, s === 'open' || s === 'opening', s == null ? '…' : nice(s) + (at(e, 'current_position') != null ? ' · ' + at(e, 'current_position') + ' %' : '')); break;
       case 'button': { const d = $('#c-' + t.id); if (!d.dataset.busy) setCard(t, false, t.sub || ''); break; }
-      case 'sensor': { const u = at(e, 'unit_of_measurement') || '', n = parseFloat(s); const txt = s == null ? '…' : isNaN(n) ? nice(s) : (Math.round(n * 10) / 10) + (u === '°C' || u === '°F' ? '°' : (u ? ' ' + u : '')); setCard(t, !isNaN(n) ? n > 0 : isOn(e), t.big ? (t.sub || '') : txt, { big: t.big ? txt : null }); break; }
+      case 'sensor': { const u = at(e, 'unit_of_measurement') || '', n = parseFloat(s); const txt = s == null ? '…' : isNaN(n) ? nice(s) : (Math.round(n * 10) / 10) + (u === '°C' || u === '°F' ? '°' : (u ? ' ' + u : '')); setCard(t, isNaN(n) && isOn(e), t.big ? (t.sub || '') : txt, { big: t.big ? txt : null }); break; }
       case 'group': { const g = groupState(t); setCard(t, g.on > 0, g.sub); break; }
       case 'camera': setCard(t, false, s == null ? '…' : s === 'unavailable' ? 'Offline' : (t.sub || 'Tap to view')); break;
       case 'alarm': setCard(t, s != null && s !== 'disarmed' && s !== 'unavailable', s == null ? '…' : s === 'disarmed' ? 'Disarmed' : nice(s)); break;
