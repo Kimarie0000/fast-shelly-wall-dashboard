@@ -13,6 +13,8 @@ page and calls services when you tap. It loads instantly and stays smooth.
 The builder lives in the sidebar ("Wall dashboard"). The look follows the Apple Home app: rounded tiles, a status row, big readable text. You pick entities, tiles, colours and icons; it
 writes the HTML file and gives you the address plus a 6-digit pairing code for the display.
 
+<p align="center"><img src="docs/page-home.png" width="360" alt="A generated page on a 480 x 480 display"> <img src="docs/page-night.png" width="360" alt="The same page on a dark gradient"></p>
+
 ## What a page can show
 
 | Tile | Behaviour |
@@ -58,14 +60,56 @@ tablets, or any custom size.
 Copy `custom_components/wallpage` into your `config/custom_components/` folder, restart,
 then add the integration.
 
-## Use
+## How to use, step by step
 
-1. Sidebar → **Wall dashboard** → *New page*. Give it a name, pick the display size and theme.
-2. Add status tiles (top row) and action tiles. Pick an entity; the name fills in by itself.
-   Change icon and colour if you like. The preview on the right is live.
-3. **Save**, then **Generate page**. The file is written to `config/www/wallpage/<slug>.html`
-   and served at `http://<home-assistant>:8123/wall/<slug>.html`.
-4. **Pairing code** → open the address on the display, type the code. Done.
+### 1. Build the page in the sidebar
+
+Sidebar → **Wall dashboard** → *New page*. Give it a name, pick the display size (the Shelly
+Wall Display preset is 480 × 480), a theme, and how many tile columns and rows you want.
+
+Add **status tiles** (the small row at the top: temperatures, the alarm, open windows…) and
+**action tiles** (the big ones you tap). For each tile pick a type, start typing an entity name
+and choose it from the list; the tile name fills in by itself. Change the icon, the colour and
+the size (normal, wide, tall, big) if you like. The preview on the right is live: it shows real
+states and tapping it really switches things.
+
+![The builder: page list, editor and live preview](docs/builder.png)
+
+### 2. Save and generate
+
+**Save** stores the layout. **Generate page** writes the HTML file to
+`config/www/wallpage/<slug>.html`, served at `http://<home-assistant>:8123/wall/<slug>.html`,
+and creates the page's own restricted Home Assistant user.
+
+### 3. Pair the display
+
+Press **Pairing code**. You get the address to open on the display and a 6-digit code that
+works once and expires after 10 minutes.
+
+![Pairing dialog with the address and the code](docs/builder-pairing.png)
+
+On the display, open the address. The page shows a keypad; type the six digits. The display
+now holds its own token and stays paired across reloads and reboots.
+
+| On the display, before pairing | After pairing |
+|---|---|
+| ![Keypad asking for the code](docs/page-pair.png) | ![The finished page](docs/page-home.png) |
+
+### 4. Use it
+
+Tap a light to toggle it, drag the bar on the tile to dim it, or hold the tile for a big
+slider. The thermostat opens a sheet with target temperature and mode. A group tile opens the
+list of its entities. The alarm arms with one tap and asks for the PIN to disarm.
+
+| Thermostat | Group list | Alarm | Brightness |
+|---|---|---|---|
+| ![Thermostat sheet](docs/page-thermostat.png) | ![Group list](docs/page-group.png) | ![Alarm screen](docs/page-alarm.png) | ![Brightness slider](docs/page-brightness.png) |
+
+Custom backgrounds (plain colour, gradient or an image) with light text, for a night look:
+
+![A page on a dark gradient](docs/page-night.png)
+
+The screenshots use Home Assistant's demo entities.
 
 ### Shelly Wall Display
 Settings → Screen → *Web page* (the name varies between firmware versions), enter the page
