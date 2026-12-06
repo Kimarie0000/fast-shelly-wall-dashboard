@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wall Page",
+        "description": "Adds a 'Wall pages' entry to the sidebar where you build fast static pages for wall displays (Shelly Wall Display, tablets, kiosks)."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Wall Page is already set up."
+    }
+  }
+}
