@@ -15,9 +15,10 @@ const TYPES = {
 };
 const COLORS = { yellow: '#f5b400', orange: '#ff9f0a', blue: '#0a84ff', teal: '#00b3ab', red: '#ff453a', indigo: '#5e5ce6', green: '#30d158', pink: '#ff375f', purple: '#bf5af2', gray: '#8e8e93' };
 const SIZES = [['480x480', 'Shelly Wall Display (480 × 480)'], ['800x480', 'Small tablet landscape (800 × 480)'], ['1024x600', 'Tablet landscape (1024 × 600)'], ['1280x800', 'Large tablet (1280 × 800)'], ['custom', 'Custom']];
+const SIZES_T = [['1x1', 'Normal (1 × 1)'], ['2x1', 'Wide (2 columns)'], ['1x2', 'Tall (2 rows)'], ['2x2', 'Big (2 × 2)']];
 const THEMES = [['pastel', 'Pastel'], ['shelly', 'Shelly red'], ['dark', 'Dark'], ['light', 'Light']];
 const newLayout = () => ({ name: '', slug: '', title: 'Home', width: 480, height: 480, theme: 'pastel', columns: 2, clock: true, sleep_after: 300, sleep_clock: 'digital', header: { outside: '', temp: '', humidity: '' }, status: [], actions: [], doorbell: '', chime: true });
-const newTile = (type) => ({ id: 't' + Math.random().toString(36).slice(2, 8), type, name: '', sub: '', icon: TYPES[type].icon, color: TYPES[type].color, entity: '', entities: [], slider: type === 'light', arm_mode: 'arm_home', interval: 1, big: false });
+const newTile = (type) => ({ id: 't' + Math.random().toString(36).slice(2, 8), type, name: '', sub: '', icon: TYPES[type].icon, color: TYPES[type].color, entity: '', entities: [], slider: type === 'light', arm_mode: 'arm_home', interval: 1, big: false, size: '1x1' });
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const CSS = `
@@ -244,7 +245,7 @@ class WallPagePanel extends HTMLElement {
     list.forEach((t, i) => {
       const d = document.createElement('div'); d.className = 'tile' + (this.open[t.id] ? ' open' : ''); d.dataset.id = t.id;
       const T = TYPES[t.type] || TYPES.switch;
-      d.innerHTML = `<div class="hd"><div class="sw" style="background:${COLORS[t.color] || COLORS.yellow}">${this.svg(t.icon)}</div><div class="nm">${esc(t.name || '(no name)')}<small>${T.label}${t.entity ? ' · ' + esc(t.entity) : ''}</small></div>
+      d.innerHTML = `<div class="hd"><div class="sw" style="background:${COLORS[t.color] || COLORS.yellow}">${this.svg(t.icon)}</div><div class="nm">${esc(t.name || '(no name)')}<small>${T.label}${t.entity ? ' · ' + esc(t.entity) : ''}${kind === 'actions' && t.size && t.size !== '1x1' ? ' · ' + t.size.replace('x', ' × ') : ''}</small></div>
           <button class="ic" data-act="up" title="Move up"${i === 0 ? ' disabled' : ''}>${this.svg('chevron-up')}</button><button class="ic" data-act="down" title="Move down"${i === list.length - 1 ? ' disabled' : ''}>${this.svg('chevron-down')}</button><button class="ic" data-act="rm" title="Remove">${this.svg('close')}</button></div>
         <div class="bd">${this.tileForm(t, kind)}</div>`;
       d.querySelector('.hd').addEventListener('click', ev => { if (ev.target.closest('button')) return; this.open[t.id] = !this.open[t.id]; d.classList.toggle('open', this.open[t.id]); });
@@ -273,6 +274,7 @@ class WallPagePanel extends HTMLElement {
       ${t.type === 'button' || t.type === 'camera' || (t.type === 'sensor' && t.big) ? `<label class="f">Subtitle<input type="text" id="${k}_sub" value="${esc(t.sub)}" maxlength="60"></label>` : '<div></div>'}
       ${t.type === 'climate' || (t.type === 'sensor' && t.big) ? '<div></div>' : `<label class="f">Icon<div class="ip" id="${k}_ip"><div class="cur">${this.svg(t.icon)}<span>${esc(t.icon)}</span></div><div class="pop"><input type="text" placeholder="Search icons…"><div class="g"></div></div></div></label>`}
       <label class="f">Colour<div class="sw-sel" id="${k}_col">${Object.entries(COLORS).map(([n, c]) => `<i style="background:${c}" data-c="${n}" title="${n}" class="${n === t.color ? 'sel' : ''}"></i>`).join('')}</div></label>
+      ${kind === 'actions' ? `<label class="f">Tile size<select id="${k}_size">${SIZES_T.map(x => `<option value="${x[0]}"${x[0] === (t.size || '1x1') ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></label>` : ''}
       ${opts ? `<div class="full">${opts}</div>` : ''}
     </div>`;
   }
@@ -284,6 +286,7 @@ class WallPagePanel extends HTMLElement {
     const sl = q(k + '_slider'); if (sl) sl.addEventListener('change', ev => { t.slider = ev.target.checked; this.touch(); });
     const arm = q(k + '_arm'); if (arm) arm.addEventListener('change', ev => { t.arm_mode = ev.target.value; this.touch(); });
     const iv = q(k + '_interval'); if (iv) iv.addEventListener('input', ev => { t.interval = +ev.target.value || 1; this.touch(); });
+    const sz = q(k + '_size'); if (sz) sz.addEventListener('change', ev => { t.size = ev.target.value; this.touch(); });
     const big = q(k + '_big'); if (big) big.addEventListener('change', ev => { t.big = ev.target.checked; this.renderEditor(); this.touch(); });
     q(k + '_col').querySelectorAll('i').forEach(i => i.addEventListener('click', () => { t.color = i.dataset.c; q(k + '_col').querySelectorAll('i').forEach(x => x.classList.toggle('sel', x === i)); d.querySelector('.hd .sw').style.background = COLORS[t.color]; this.touch(); }));
     if (t.type === 'group') {

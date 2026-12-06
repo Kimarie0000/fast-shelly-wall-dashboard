@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from .const import THEMES, TILE_TYPES, VERSION
+from .const import THEMES, TILE_SIZES, TILE_TYPES, VERSION
 
 HERE = Path(__file__).parent
 _TEMPLATE: str | None = None
@@ -55,6 +55,7 @@ def clean_layout(layout: dict) -> dict:
             "arm_mode": str(t.get("arm_mode") or "arm_home")[:20],
             "interval": max(0.3, min(30.0, float(t.get("interval") or 1.0))),
             "big": bool(t.get("big")),
+            "size": t.get("size") if t.get("size") in TILE_SIZES else "1x1",
         }
         used_icons.add(out["icon"])
         return out

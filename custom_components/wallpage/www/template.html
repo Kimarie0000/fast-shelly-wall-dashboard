@@ -26,7 +26,10 @@
   #clock { font-size:28px; font-weight:700; }
   #status-row { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; height:92px; }
   #status-row:empty { display:none; }
-  #actions { flex:1; display:grid; grid-auto-rows:1fr; gap:8px; min-height:0; }
+  #actions { flex:1; display:grid; grid-auto-rows:1fr; grid-auto-flow:row dense; gap:8px; min-height:0; }
+  .card.w2 { grid-column:span 2; } .card.h2 { grid-row:span 2; }
+  .card.h2 .ic svg { width:40px; height:40px; } .card.h2 .ic { height:44px; } .card.h2 .bigt { font-size:44px; line-height:44px; }
+  .card.w2.h2 .name { font-size:20px; } .card.w2.h2 .sub { font-size:15px; }
   .card { background:var(--card); border-radius:24px; padding:10px 10px 15px 16px; display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden; min-height:0; }
   .card.on { background:var(--card-on); }
   .card:active { opacity:.7; }
@@ -171,6 +174,7 @@ window.addEventListener('message', ev => { if (ev.data && ev.data.type === 'wall
 function makeCard(t) {
   const d = document.createElement('div'); d.className = 'card' + (t.slider ? ' has-slider' : ''); d.id = 'c-' + t.id;
   d.style.setProperty('--ac', col(t.color));
+  if (!t.small && t.size) { if (t.size[0] === '2') d.classList.add('w2'); if (t.size[2] === '2') d.classList.add('h2'); }
   const big = t.type === 'climate' || (t.type === 'sensor' && t.big);
   d.innerHTML = (big ? `<div class="bigt">--</div>` : `<div class="ic">${svg(t.icon)}</div>`) + `<div><div class="name">${esc(t.name)}</div><div class="sub">…</div></div>` + (t.slider ? '<div class="slider"><i></i></div>' : '');
   d.addEventListener('click', ev => { if (d.dataset.held) { delete d.dataset.held; return; } onCard(t, ev); });
