@@ -1,7 +1,7 @@
-"""Constants for the Wall Page integration."""
+"""Constants for the Fast Shelly Wall Dashboard integration (domain wallpage)."""
 
 DOMAIN = "wallpage"
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 
 STORAGE_KEY = "wallpage.pages"
 STORAGE_VERSION = 1

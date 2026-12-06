@@ -138,6 +138,6 @@ def render(layout: dict, build_stamp: str) -> str:
     html = _template()
     html = html.replace("__LAYOUT__", json.dumps(clean, separators=(",", ":")).replace("</", "<\\/"))
     html = html.replace("__ICONS__", json.dumps(subset, separators=(",", ":")))
-    html = html.replace("__BUILD__", f"{build_stamp} · Wall Page {VERSION}")
+    html = html.replace("__BUILD__", f"{build_stamp} · Wall Dashboard {VERSION}")
     html = html.replace("__TITLE__", clean["title"].replace("<", "&lt;"))
     return html

@@ -1,4 +1,4 @@
-"""Config flow for Wall Page: a single instance, nothing to ask."""
+"""Config flow for Fast Shelly Wall Dashboard: a single instance, nothing to ask."""
 
 from __future__ import annotations
 
@@ -16,5 +16,5 @@ class WallPageConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
         if user_input is not None:
-            return self.async_create_entry(title="Wall Page", data={})
+            return self.async_create_entry(title="Fast Shelly Wall Dashboard", data={})
         return self.async_show_form(step_id="user")

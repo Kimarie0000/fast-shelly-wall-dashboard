@@ -1,4 +1,4 @@
-"""Wall Page: build fast static pages for wall displays from inside Home Assistant.
+"""Fast Shelly Wall Dashboard: HomeKit-style static pages for wall displays, built inside Home Assistant.
 
 A page is one HTML file that talks to the Home Assistant WebSocket API directly
 (subscribe to its own entities, call services). Nothing of the normal frontend is
@@ -153,7 +153,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.http.register_view(PairView(data))
 
     frontend.async_register_built_in_panel(
-        hass, component_name="custom", sidebar_title="Wall pages", sidebar_icon="mdi:wall",
+        hass, component_name="custom", sidebar_title="Wall dashboard", sidebar_icon="mdi:wall",
         frontend_url_path=PANEL_URL_PATH, require_admin=True,
         config={"_panel_custom": {"name": "wallpage-panel", "module_url": f"{STATIC_URL}/panel.js?v={VERSION}",
                                   "embed_iframe": False, "trust_external": False}},

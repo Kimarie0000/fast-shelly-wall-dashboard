@@ -1,14 +1,16 @@
-# Wall Page for Home Assistant
+# Fast Shelly Wall Dashboard, HomeKit style
+
+A Home Assistant integration.
 
 Build **fast, static pages for wall displays** from inside Home Assistant, without writing code.
 
 The normal Home Assistant dashboard loads a few megabytes of JavaScript and renders hundreds of
 components. On a slow display (Shelly Wall Display, an old tablet, a kiosk browser) that means
-seconds of white screen, laggy taps and random reloads. A Wall Page is **one small HTML file** that
+seconds of white screen, laggy taps and random reloads. A dashboard made here is **one small HTML file** that
 talks to the Home Assistant WebSocket API directly: it subscribes only to the entities on the
 page and calls services when you tap. It loads instantly and stays smooth.
 
-The builder lives in the sidebar ("Wall pages"). You pick entities, tiles, colours and icons; it
+The builder lives in the sidebar ("Wall dashboard"). The look follows the Apple Home app: rounded tiles, a status row, big readable text. You pick entities, tiles, colours and icons; it
 writes the HTML file and gives you the address plus a 6-digit pairing code for the display.
 
 ## What a page can show
@@ -49,8 +51,8 @@ tablets, or any custom size.
 
 ### HACS (custom repository)
 1. HACS → Integrations → ⋮ → Custom repositories → add this repository as *Integration*.
-2. Install **Wall Page**, restart Home Assistant.
-3. Settings → Devices & services → Add integration → **Wall Page**.
+2. Install **Fast Shelly Wall Dashboard**, restart Home Assistant.
+3. Settings → Devices & services → Add integration → **Fast Shelly Wall Dashboard**.
 
 ### Manual
 Copy `custom_components/wallpage` into your `config/custom_components/` folder, restart,
@@ -58,7 +60,7 @@ then add the integration.
 
 ## Use
 
-1. Sidebar → **Wall pages** → *New page*. Give it a name, pick the display size and theme.
+1. Sidebar → **Wall dashboard** → *New page*. Give it a name, pick the display size and theme.
 2. Add status tiles (top row) and action tiles. Pick an entity; the name fills in by itself.
    Change icon and colour if you like. The preview on the right is live.
 3. **Save**, then **Generate page**. The file is written to `config/www/wallpage/<slug>.html`

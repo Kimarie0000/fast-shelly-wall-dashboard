@@ -1,14 +1,14 @@
 {
   "domain": "wallpage",
-  "name": "Wall Page",
+  "name": "Fast Shelly Wall Dashboard",
   "codeowners": ["@holemanstristan"],
   "config_flow": true,
   "dependencies": ["http", "frontend", "websocket_api", "auth"],
-  "documentation": "https://github.com/holemanstristan/ha-wallpage",
+  "documentation": "https://github.com/holemanstristan/fast-shelly-wall-dashboard",
   "integration_type": "service",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/holemanstristan/ha-wallpage/issues",
+  "issue_tracker": "https://github.com/holemanstristan/fast-shelly-wall-dashboard/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.2"
+  "version": "0.1.3"
 }

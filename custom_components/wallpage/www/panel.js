@@ -1,4 +1,4 @@
-/* Wall Page builder: a sidebar panel for Home Assistant. Plain JS, no build step. */
+/* Fast Shelly Wall Dashboard builder: a sidebar panel for Home Assistant. Plain JS, no build step. */
 'use strict';
 
 const TYPES = {
@@ -128,7 +128,7 @@ class WallPagePanel extends HTMLElement {
 
   connectedCallback() {
     this.shadowRoot.innerHTML = `<style>${CSS}</style>
-      <div class="top"><ha-menu-button class="mb"></ha-menu-button><span>Wall pages</span><span class="sp"></span><span class="v" id="ver"></span></div>
+      <div class="top"><ha-menu-button class="mb"></ha-menu-button><span>Wall dashboard</span><span class="sp"></span><span class="v" id="ver"></span></div>
       <div class="wrap"><div id="pages"></div><div class="cols${this._narrow ? ' narrow' : ''}"><div id="editor"></div><div id="preview"></div></div></div>
       <div class="toast" id="toast"></div><div id="dlg"></div>`;
     const mb = this.$('ha-menu-button'); if (mb) { mb.hass = this._hass; mb.narrow = this._narrow; }
